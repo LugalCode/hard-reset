@@ -43,6 +43,7 @@ button:focus-visible{outline:4px solid var(--cream)!important;outline-offset:-2p
 .t2{--tier:#4c9fd0}.t3{--tier:#dba535}.t4{--tier:#b659da}.tile.t2 .tm,.tile.t3 .tm,.tile.t4 .tm{color:#000;background:var(--tier);text-shadow:none;top:0;right:0;padding:0 6px;font-weight:700}
 .body .big2{height:216px}.body .gL .big2{width:216px;height:106px}.body .gAL .big2::before,.body .gT .big2::before,.body .gAR .big2::before{height:150px}.body .gAL .big2,.body .gT .big2,.body .gAR .big2{padding-bottom:14px}.body .gAL .big2 .pt,.body .gT .big2 .pt,.body .gAR .big2 .pt{top:34px;height:84px}
 .tile.empty{background:rgba(7,8,11,.7);outline-style:dashed}.tile.empty::before{display:none}.stash .tile{width:69px;height:100px;border-width:4px;padding:0}.stash .tile::before{height:50px}.stash .tv,.stash .tm{display:none}.stash .tile>b{letter-spacing:-.045em;font-size:16px}
+.pay,h2 .gain{color:var(--lime)}.tile.shut{justify-content:center;gap:4px;background:rgba(7,8,11,.55);outline:none;border-color:rgba(0,0,0,.6);color:#8d8a7e}.tile.shut::before{display:none}.tile.shut>b{min-height:0}.grp.shut>small{opacity:.55}.tile.new{outline:4px solid var(--lime)}
 .tile.can{outline:4px solid var(--lime);z-index:1}.tile.cant{opacity:.35}.tile.sel{outline:5px solid var(--cream);transform:rotate(-2deg) scale(1.04);z-index:2}.tile.linked{outline:4px dashed var(--lime);z-index:1}button.tile:hover{transform:translateY(-3px)}
 .mark{position:absolute;inset:0 0 auto;z-index:2;font-style:normal;font-weight:700;font-size:16px;line-height:1.1;padding:2px;background:var(--lime);color:#000}.tile:has(.mark) .pt{top:20px;height:44px}.tile:has(.mark) .tm,.tile:has(.mark) .tv{display:none}
 /* enchantments: a slanted finish in the enchantment's own colour */
@@ -191,11 +192,13 @@ h1{position:relative;width:660px;height:560px}h1 img{position:absolute;inset:0;w
 </style></head><body><div id="app"></div><div id="tip"></div>
 <script>// Hard Reset shared engine: data tables + combat rules. Used by the simulator (node) and inlined into the page.
 (function(g){
-const CFG={DIFF:3.5,EDMG:.35,BOSS:.22,PHP:1,AIM:.6,UPR:.35,DAYS:5,STEPS:5,PVEH:2,XPSTREET:1,XPFIGHT:3,XPBOSS:8,LVLIFE:60,LVSCRAP:8,FWDROP:.12,FWDROPE:.25,FWDROPB:.5,FWMAX:4,FWPRICE:[0,5,7,10],QMAX:3,SHOPN:4,STASH:10,EHP:.3,EDM:.02,TIERUP:.04,FRMAX:3,TUNE:5,TAGW:.25,SCRAP:3,REROLL:2,RUNLEN:9,RAMP:[.45,.55,.65,.75,.85,.95,1,1],ENRAGE:60,SLOW:1.5,PLIFE:700,LBONUS:0,SHCAP:.5,EREGEN:.015,REGCAP:.5,CORRT:20,FIGHT:3,CORES:8,RIVALP:.4,HARDHP:[1,1.49,1.88],HARDDM:[1,1.35,1.44],STREET:[1.45,2.08,2.29,2.18,2.66],RIVALDM:[0.67,0.2,0.22,0.22],RIVALHP:[0.89,1.5,1.63,2.52],MINHIT:10,GAP:.2,ECHO:.2,CHAIN:6,BURNFADE:10,BURNPCT:.2,INNATE:1,BP:.15,SELLB:0};
+const CFG={DIFF:3.5,EDMG:.35,BOSS:.22,PHP:1,AIM:.6,UPR:.35,DAYS:5,STEPS:5,PVEH:2,XPSTREET:1,XPFIGHT:3,XPBOSS:8,LVLIFE:60,LVSCRAP:8,FWDROP:.12,FWDROPE:.25,FWDROPB:.5,FWMAX:4,FWPRICE:[0,5,7,10],QMAX:3,SHOPN:4,STASH:10,EHP:.3,EDM:.02,TIERUP:.04,FRMAX:3,TUNE:5,TAGW:.25,COPYW:6,SCRAP:3,REROLL:2,RUNLEN:9,RAMP:[.45,.55,.65,.75,.85,.95,1,1],ENRAGE:60,SLOW:1.5,PLIFE:700,LBONUS:0,SHCAP:.5,SOCK0:3,SCRAP0:6,DAYSCRAP:8,FOEN:[[3,5,7,8,9],[4,6,8,9,10]],CORRT:20,FIGHT:3,CORES:8,RIVALP:.4,HARDHP:[1,1.3,1.69],HARDDM:[1,1.18,1.29],STREET:[4.34,2.26,1.44,0.77,1.16],STREETHP:[0.52,1.31,1.76,2.19,3.06],RIVALDM:[0.76,0.29,0.15,0.21],RIVALHP:[0.76,1.32,1.9,2.56],MINHIT:10,GAP:.2,ECHO:.2,CHAIN:6,BURNFADE:10,BURNPCT:.2,INNATE:1,BP:.15,SELLB:0};
 let seed=1,seeded=0;
 const rnd=()=>{if(!seeded)return Math.random();seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},setSeed=s=>{seed=s;seeded=1};
 // 10 sockets: MOUNTS[i] is the limb socket i belongs to. A size-2 part sits in the first of two neighbouring sockets of one limb; the second reads as held.
 const ORD=['H','T','AL','AR','L'],LBL={H:'Head',T:'Torso',AL:'Left arm',AR:'Right arm',L:'Legs'},MOUNTS=['H','T','T','T','AL','AL','AR','AR','L','L'];
+// You start with CFG.SOCK0 sockets; each level opens the next one in this order. In a run's mount, false = still locked, null = open and empty.
+const OPENS=[6,7,1,2,3,0,4,5,8,9],socketsAt=l=>Math.min(OPENS.length,CFG.SOCK0+l-1),opensAt=l=>l>1?OPENS[CFG.SOCK0+l-2]:undefined,openLv=i=>Math.max(1,OPENS.indexOf(i)+2-CFG.SOCK0);
 // c = size of the part's price class (see TIER). d = card text, filled in by txt(). fx = effect the scene draws.
 const dmg=(n,c,tags,v,cd,fx,d,x)=>({n,c,tags,type:'dmg',v,cd,rule:'any',fx,d,...x}),part=(n,c,tags,type,v,cd,d,x)=>({n,c,tags,type,v,cd,d,...x});
 const B_=['Ballistic'],E_=['Energy'],S_=['Servo'],P_=['Plating'],Y_=['Hydraulic'];
@@ -392,50 +395,54 @@ function moveTo(m,i,j){const n=m.slice(),k=n[i];if(!k||start(m,j)===i)return nul
  for(const x of r.out){const o=MOUNTS.map((p,h)=>h).filter(h=>MOUNTS[h]===MOUNTS[i]).sort((a,b)=>(b===i)-(a===i)).map(h=>place(q,h,x)).find(z=>z&&!z.out.length&&!z.merged);if(!o)return null;q=o.m}
  return{m:q,i:r.i,out:r.out,merged:r.merged}}
 // Put k at socket i. Same part and tier already there: they merge into the next tier. Returns {m, i, out: parts pushed off, merged} or null if it does not fit.
-function place(mount,i,k){if(i<0||i>=MOUNTS.length)return null;const m=mount.slice(),out=[];i=start(m,i);if(!canSlot(k,i))return null;
+function place(mount,i,k){if(i<0||i>=MOUNTS.length)return null;const m=mount.slice(),out=[];i=start(m,i);if(m[i]===false||!canSlot(k,i))return null;
  // Bazaar rule: a copy of a part you wear, at the same or a higher tier, upgrades it (same tier: one tier up; higher tier: it becomes that tier). A lower tier copy is just another part.
  const o=m[i];if(o&&MT[o].base===MT[k].base&&MT[k].tier>=MT[o].tier&&!(MT[o].tier===4&&MT[k].tier===4)){{const nt=MT[k].tier===MT[o].tier?MT[o].tier+1:MT[k].tier,x=tk(MT[k].base,nt),e=MT[o].ench||MT[k].ench;m[i]=e?ench(x,e):x}return{m,i,out,merged:1}}
- if(sz(k)===2&&MOUNTS[i+1]!==MOUNTS[i]){if(i>0&&MOUNTS[i-1]===MOUNTS[i]&&canSlot(k,i-1))i--;else return null}
+ if(sz(k)===2&&(MOUNTS[i+1]!==MOUNTS[i]||m[i+1]===false)){if(i>0&&MOUNTS[i-1]===MOUNTS[i]&&m[i-1]!==false&&canSlot(k,i-1))i--;else return null}
  const clr=j=>{j=start(m,j);if(m[j]){out.push(m[j]);m[j]=null}};
  for(let j=i;j<i+sz(k);j++)clr(j);
  m[i]=k;return{m,i,out}}
 const legal=m=>m.every((k,i)=>!k||(canSlot(k,i)&&(sz(k)!==2||(MOUNTS[i+1]===MOUNTS[i]&&!m[i+1]))));
-// enemy: hp = life pool, l = parts per limb (Mk I here; gear() raises them on later days), arch = the build it plays, dm = damage tweak
+// enemy: hp = life pool, arch = the build it plays, dm = damage tweak, l = what it wears, in the order it gets them: socket (H, T1-3, A = left arm, B = right arm, L = legs) and part.
+// It wears only the first few: as many sockets as a player on a normal pace has open that day (CFG.FOEN). gear() raises their tiers later on. Keep a weapon and what makes it special in the first three.
 const EN={
- drone:{n:'Scrap Drone',arch:'gun',desc:'Light. Its sniper slows your head.',drop:['snip','auto','eye','casing','scope'],hp:170,dm:3.85,l:{H:['esnip'],T:[],AR:['auto']}},
- brute:{n:'Brute',arch:'control',desc:'Heavy hitter. Slows your limbs.',drop:['ram','piston','legc','flywheel','visor'],hp:260,dm:1.8,l:{H:[],T:[],AL:['claw'],AR:['armb'],L:['legc']}},
- sentry:{n:'Sentry',arch:'fort',desc:'Steady fire and repairs.',drop:['auto','rep','snip','brace','triage'],hp:270,dm:1.61,l:{H:['esnip'],T:['erep'],AL:['auto'],AR:['auto'],L:[]}},
- warden:{n:'The Warden',arch:'gun',boss:1,desc:'The last boss. Rail lance, repairs, shields.',drop:['rail','legc','rep','shld','perpet','pressure','hyper'],hp:1530,dm:5.96,l:{H:['esnip'],T:['erep','eshld'],AL:['erail'],AR:['armb'],L:['legc','auto']}},
- medic:{n:'Medic Rig',arch:'fort',desc:'Heals and shields. Bring Corrode.',drop:['rep','shld','sip','drip','barrier','triage'],hp:260,dm:1.63,l:{H:['eshld'],T:['erep','erep'],AL:['auto'],AR:['auto'],L:[]}},
- spiker:{n:'Spiker',arch:'fort',desc:'Thorns punish many small hits.',drop:['thorn','shld','ram','spikes','brace','blight'],hp:330,dm:0.03,l:{H:[],T:['ethorn'],AL:['ethorn','claw'],AR:['plate','claw'],L:['eshld']}},
- jammer:{n:'Jammer Drone',arch:'control',desc:'Locks your parts.',drop:['jam','arcp','baton','chill','mirror','eye'],hp:280,dm:0.77,l:{H:['ejam'],T:['ejam'],AL:['arc'],AR:['arc'],L:[]}},
- enforcer:{n:'Gate Enforcer',arch:'fort',boss:1,desc:'Armored, thorns and shields.',drop:['thorn','bulwark','hammer','aegis','bash','barrier'],hp:450,dm:4.91,l:{H:['esnip'],T:['ethorn','eshld','erep'],AL:['claw','armb'],AR:['claw'],L:[]}},
- overseer:{n:'Overseer',arch:'control',boss:1,desc:'Locks and slows your parts.',drop:['jam','capa','arcp','stasis','counter','exploit'],hp:690,dm:2.51,l:{H:['ejam','esnip'],T:['ejam','erep','eshld'],AL:['arc'],AR:['arc'],L:['legc']}},
- glass:{n:'Glass Cannon',arch:'gun',desc:'Hits hard, dies fast.',drop:['rail','snip','scope','focus','killsw','det'],hp:280,dm:1.78,l:{H:['esnip'],T:[],AL:['erail'],AR:['erail'],L:[]}},
- torchbot:{n:'Torchbot',arch:'burn',desc:'Sets you alight. Bring repairs.',drop:['torch','flare','cinder','furnace','thermal','igniter','ember','pyre'],hp:280,dm:1.02,l:{H:[],T:['ethorn'],AL:['eflame'],AR:['eflame'],L:[]}},
- viper:{n:'Gutter Viper',arch:'corrode',desc:'Corrode that builds all fight.',drop:['needler','etch','acid','toxin','rotc','leak','rotheart'],hp:340,dm:0.09,l:{H:[],T:[],AL:['etox','claw'],AR:['etox'],L:['eshld']}},
- scrapper:{n:'Rogue Scrapper',arch:'fort',desc:'Plated and self-repairing.',drop:['plate','rep','nano','magnet','relay','servo','bash'],hp:190,dm:1.2,l:{H:[],T:['erep','eplate'],AL:['claw'],AR:['armb'],L:['eplate']}},
- duelist:{n:'Preening Duelist',arch:'gun',desc:'Fast blades, lots of crits.',drop:['edge','revolver','baton','exec','adrenal','mirror','metro'],hp:340,dm:0.91,l:{H:[],T:[],AL:['eblade'],AR:['eblade'],L:['eshld']}},
- hooligan:{n:'Hoverbike Hooligan',arch:'ammo',desc:'Chain guns. Many small hits.',drop:['belt','flak','scatter','loader','lastround','drum','autoload','hollow','hail','feeder'],hp:350,dm:1.46,l:{H:['esnip'],T:[],AL:['eblt'],AR:['eblt'],L:[]}},
- siege:{n:'Siege Walker',arch:'gun',desc:'Armored and slow. Hits very hard.',drop:['bulwark','mortar','hammer','colossus','press','stabil','recoil'],hp:290,dm:0.98,l:{H:[],T:['eplate','eshld'],AL:['ehammer'],AR:['ehammer'],L:['eplate']}},
- shock:{n:'Shock Trooper',arch:'control',desc:'Arc cannons and locks.',drop:['arcp','capa','gauss','cryo','bank','chill','relay'],hp:320,dm:0.9,l:{H:['ejam'],T:['eshld'],AL:['arc'],AR:['arc'],L:[]}},
+ drone:{n:'Scrap Drone',arch:'gun',desc:'Light. Its sniper slows your head.',drop:['snip','auto','eye','casing','scope'],hp:380,dm:1.45,l:'B1 auto,H esnip,A1 auto,T2 eshld,B2 scope,A2 scope,L1 servo,T1 esnip,L2 eplate,T3 erep'},
+ brute:{n:'Brute',arch:'control',desc:'Heavy hitter. Slows your limbs.',drop:['ram','piston','legc','flywheel','visor'],hp:360,dm:1.27,l:'A1 claw,B1 armb,L1 legc,B2 claw,H visor,T2 eshld,A2 armb,T1 eplate,L2 legc,T3 ehammer'},
+ sentry:{n:'Sentry',arch:'fort',desc:'Steady fire and repairs.',drop:['auto','rep','snip','brace','triage'],hp:280,dm:2.4,l:'A1 auto,T2 erep,B1 auto,H esnip,T1 triage,T3 eshld,A2 brace,B2 brace,L1 eplate,L2 ethorn'},
+ warden:{n:'The Warden',arch:'gun',boss:1,desc:'The last boss. Rail lance, repairs, shields.',drop:['rail','legc','rep','shld','perpet','pressure','hyper'],hp:1990,dm:5.95,l:'A1 erail,T2 erep,B1 armb,H esnip,T1 eshld,L1 legc,L2 eplate,B2 scope,T3 auto,A2 stabil'},
+ medic:{n:'Medic Rig',arch:'fort',desc:'Heals and shields. Bring Corrode.',drop:['rep','shld','sip','drip','barrier','triage'],hp:240,dm:3.3,l:'A1 auto,T2 erep,B1 auto,T1 eshld,T3 triage,H eshld,L1 eplate,A2 stabil,B2 brace,L2 ethorn'},
+ spiker:{n:'Spiker',arch:'fort',desc:'Thorns punish many small hits.',drop:['thorn','shld','ram','spikes','brace','blight'],hp:320,dm:0.74,l:'A1 claw,T2 ethorn,B1 claw,A2 plate,L1 eshld,T1 spikes,B2 ethorn,T3 eshld,H plate,L2 brace'},
+ jammer:{n:'Jammer Drone',arch:'control',desc:'Locks your parts.',drop:['jam','arcp','baton','chill','mirror','eye'],hp:280,dm:0.69,l:'A1 arc,H ejam,B1 arc,T2 ejam,T1 eshld,A2 chill,B2 chill,T3 arc,L1 legc,L2 eshld'},
+ enforcer:{n:'Gate Enforcer',arch:'fort',boss:1,desc:'Armored, thorns and shields.',drop:['thorn','bulwark','hammer','aegis','bash','barrier'],hp:620,dm:7.71,l:'B1 claw,T2 eshld,A1 armb,T1 ethorn,H esnip,A2 claw,T3 erep,B2 armb,L1 legc,L2 eplate'},
+ overseer:{n:'Overseer',arch:'control',boss:1,desc:'Locks and slows your parts.',drop:['jam','capa','arcp','stasis','counter','exploit'],hp:640,dm:3.11,l:'A1 arc,T2 ejam,B1 arc,H esnip,T1 eshld,T3 erep,L1 legc,A2 chill,L2 ejam,B2 chill'},
+ glass:{n:'Glass Cannon',arch:'gun',desc:'Hits hard, dies fast.',drop:['rail','snip','scope','focus','killsw','det'],hp:410,dm:1.32,l:'B1 erail,H esnip,A1 erail,B2 scope,A2 scope,T1 esnip,L1 servo,T2 erail,T3 scope,L2 adrenal'},
+ torchbot:{n:'Torchbot',arch:'burn',desc:'Sets you alight. Bring repairs.',drop:['torch','flare','cinder','furnace','thermal','igniter','ember','pyre'],hp:370,dm:0.3,l:'A1 eflame,B1 eflame,T2 ethorn,A2 igniter,L1 eshld,T1 cinder,B2 igniter,T3 furnace,L2 backdraft,H barrier'},
+ viper:{n:'Gutter Viper',arch:'corrode',desc:'Corrode that builds all fight.',drop:['needler','etch','acid','toxin','rotc','leak','rotheart'],hp:380,dm:0.13,l:'A1 etox,B1 etox,A2 claw,L1 eshld,T2 toxin,B2 claw,T1 drip,L2 leak,T3 etox,H barrier'},
+ scrapper:{n:'Rogue Scrapper',arch:'fort',desc:'Plated and self-repairing.',drop:['plate','rep','nano','magnet','relay','servo','bash'],hp:200,dm:2.6,l:'A1 claw,T2 erep,B1 armb,T1 eplate,L1 spikes,T3 nano,A2 brace,H barrier,B2 brace,L2 eplate'},
+ duelist:{n:'Preening Duelist',arch:'gun',desc:'Fast blades, lots of crits.',drop:['edge','revolver','baton','exec','adrenal','mirror','metro'],hp:400,dm:0.63,l:'A1 eblade,B1 eblade,L1 eshld,H killsw,T2 edge,A2 scope,B2 scope,T1 adrenal,L2 servo,T3 edge'},
+ hooligan:{n:'Hoverbike Hooligan',arch:'ammo',desc:'Chain guns. Many small hits.',drop:['belt','flak','scatter','loader','lastround','drum','autoload','hollow','hail','feeder'],hp:430,dm:1.59,l:'A1 eblt,B1 eblt,H esnip,T2 scatter,A2 stabil,B2 stabil,L1 servo,T1 drum,T3 eshld,L2 eplate'},
+ siege:{n:'Siege Walker',arch:'gun',desc:'Armored and slow. Hits very hard.',drop:['bulwark','mortar','hammer','colossus','press','stabil','recoil'],hp:310,dm:1.26,l:'A1 ehammer,T2 eshld,B1 ehammer,T1 eplate,L1 eshld,A2 stabil,H barrier,B2 stabil,L2 eplate,T3 ehammer'},
+ shock:{n:'Shock Trooper',arch:'control',desc:'Arc cannons and locks.',drop:['arcp','capa','gauss','cryo','bank','chill','relay'],hp:330,dm:0.78,l:'A1 arc,H ejam,B1 arc,T2 eshld,A2 exploit,B2 exploit,T1 arc,T3 chill,L1 eshld,L2 legc'},
  rival:{n:'Rival Rig',boss:1,rival:1,desc:'A rig drafted from the same parts as yours.',drop:[],hp:550,l:{}},
  // batch 4: each fights with one build, using the same parts and position rules as you
- monk:{n:'Clockwork Monk',arch:'engine',desc:'Its parts feed each other. Lock one to break the chain.',drop:['piston','ram','flywheel','mirror','metro','skates','servo'],hp:290,dm:0.64,l:{H:[],T:['relay','eshld'],AL:['piston','flywheel'],AR:['piston','ram'],L:['servo']}},
- sump:{n:'Sump Leech',arch:'corrode',desc:'Its Corrode also heals it. Finish it fast.',drop:['needler','blight','leak','drip','toxin','sip','acid'],hp:340,dm:0.07,l:{H:[],T:['leak','etox','drip'],AL:['needler'],AR:['claw'],L:[]}},
- hoarder:{n:'Shell Hoarder',arch:'ammo',desc:'Bursts of fire, worst when a magazine runs dry.',drop:['revolver','drum','lastround','autoload','casing','belt'],hp:300,dm:0.83,l:{H:[],T:['casing'],AL:['flak','lastround'],AR:['scatter','drum'],L:['feeder']}},
- marksman:{n:'Rooftop Marksman',arch:'gun',desc:'One huge gun. Lock it or shield up.',drop:['gauss','mortar','scope','stabil','focus','eye'],hp:350,dm:0.31,l:{H:['focus'],T:['scope','gauss',null],AL:[],AR:[],L:['eshld']}},
- riot:{n:'Riot Officer',arch:'fort',desc:'Turns its shield into damage. Bring Corrode.',drop:['shld','brace','bash','spikes','plate','bulwark'],hp:330,dm:2.25,l:{H:[],T:['eshld','brace','eshld'],AL:['bash'],AR:['bash'],L:['spikes']}},
- cold:{n:'Cold Storage Unit',arch:'control',desc:'Slows you, then hurts whatever is slow.',drop:['cryo','chill','cruel','legc','exploit','capa','jam'],hp:320,dm:0.82,l:{H:['cruel'],T:['chill','arc','eshld'],AL:['cryo'],AR:['legc'],L:[]}},
- arson:{n:'Alley Arsonist',arch:'burn',desc:'Every part it fires adds Overheat.',drop:['torch','igniter','ember','flare','backdraft','fuse'],hp:270,dm:0.89,l:{H:[],T:['igniter','auto','ember'],AL:['eflame'],AR:['claw'],L:[]}},
- smelter:{n:'The Smelter',boss:1,arch:'burn',desc:'Overheat from every side. Bring repairs that cleanse, or end it quickly.',drop:['magma','pyre','furnace','thermal','cinder','backdraft'],hp:1120,dm:2.01,l:{H:['eshld'],T:['igniter','eflame','ember'],AL:['eflame'],AR:['ehammer'],L:['erep','backdraft']}},
- prime:{n:'Assembly Prime',boss:1,arch:'engine',desc:'A production line of parts that trigger each other.',drop:['perpet','pressure','bank','hyper','servo','relay'],hp:1130,dm:3.28,l:{H:['ejam'],T:['perpet','claw','relay'],AL:['piston','flywheel'],AR:['piston','ram'],L:['erep']}},
- slag:{n:'Slag Golem',arch:'burn',desc:'Burns, armors up and repairs.',drop:['magma','furnace','thermal','leech','datatap','backdraft','fuse','cruel','skates'],hp:230,dm:0.61,l:{H:[],T:['erep','eplate'],AL:['eflame','claw'],AR:['eflame'],L:['eplate']}}};
+ monk:{n:'Clockwork Monk',arch:'engine',desc:'Its parts feed each other. Lock one to break the chain.',drop:['piston','ram','flywheel','mirror','metro','skates','servo'],hp:370,dm:1.16,l:'A1 piston,B1 piston,A2 flywheel,T2 eshld,B2 ram,L1 servo,T1 relay,T3 claw,H visor,L2 skates'},
+ sump:{n:'Sump Leech',arch:'corrode',desc:'Its Corrode also heals it. Finish it fast.',drop:['needler','blight','leak','drip','toxin','sip','acid'],hp:380,dm:0.14,l:'T2 etox,T1 leak,B1 claw,A1 needler,T3 drip,L1 eshld,B2 claw,A2 etch,L2 toxin,H barrier'},
+ hoarder:{n:'Shell Hoarder',arch:'ammo',desc:'Bursts of fire, worst when a magazine runs dry.',drop:['revolver','drum','lastround','autoload','casing','belt'],hp:380,dm:1.17,l:'A1 flak,B1 scatter,A2 lastround,B2 drum,T1 casing,L1 feeder,T2 revolver,T3 autoload,H hollow,L2 eshld'},
+ marksman:{n:'Rooftop Marksman',arch:'gun',desc:'One huge gun. Lock it or shield up.',drop:['gauss','mortar','scope','stabil','focus','eye'],hp:240,dm:0.55,l:'T2 gauss,T1 scope,H focus,L1 eshld,A1 ejam,L2 erep,B1 plate,A2 eshld,B2 ejam'},
+ riot:{n:'Riot Officer',arch:'fort',desc:'Turns its shield into damage. Bring Corrode.',drop:['shld','brace','bash','spikes','plate','bulwark'],hp:390,dm:4.05,l:'A1 bash,T1 eshld,B1 bash,T2 brace,T3 eshld,L1 spikes,A2 stabil,H barrier,B2 stabil,L2 eplate'},
+ cold:{n:'Cold Storage Unit',arch:'control',desc:'Slows you, then hurts whatever is slow.',drop:['cryo','chill','cruel','legc','exploit','capa','jam'],hp:350,dm:1.35,l:'A1 cryo,T2 arc,B1 legc,T1 chill,H cruel,T3 eshld,A2 exploit,L1 legc,B2 legc,L2 eshld'},
+ arson:{n:'Alley Arsonist',arch:'burn',desc:'Every part it fires adds Overheat.',drop:['torch','igniter','ember','flare','backdraft','fuse'],hp:390,dm:0.95,l:'A1 eflame,T2 auto,T1 igniter,B1 claw,T3 ember,A2 igniter,L1 backdraft,B2 eflame,H barrier,L2 furnace'},
+ smelter:{n:'The Smelter',boss:1,arch:'burn',desc:'Overheat from every side. Bring repairs that cleanse, or end it quickly.',drop:['magma','pyre','furnace','thermal','cinder','backdraft'],hp:1300,dm:1.89,l:'A1 eflame,T2 eflame,T1 igniter,B1 ehammer,T3 ember,L1 erep,H eshld,L2 backdraft,A2 igniter,B2 eflame'},
+ prime:{n:'Assembly Prime',boss:1,arch:'engine',desc:'A production line of parts that trigger each other.',drop:['perpet','pressure','bank','hyper','servo','relay'],hp:1360,dm:3.14,l:'T2 claw,A1 piston,T1 perpet,B1 piston,A2 flywheel,T3 relay,B2 ram,L1 erep,H ejam,L2 servo'},
+ slag:{n:'Slag Golem',arch:'burn',desc:'Burns, armors up and repairs.',drop:['magma','furnace','thermal','leech','datatap','backdraft','fuse','cruel','skates'],hp:190,dm:1.13,l:'A1 eflame,T2 eplate,B1 eflame,T1 erep,A2 claw,T3 thermal,L1 eplate,B2 igniter,L2 backdraft,H barrier'}};
 // Each enemy's signature skill (firmware). It can drop even if you have not unlocked it.
 const SKILL={drone:'boot',brute:'thick',sentry:'hard',glass:'glass',medic:'medic',spiker:'shell',jammer:'grid',torchbot:'pilot',viper:'plague',scrapper:'baron',duelist:'rage',hooligan:'keen',siege:'bastion',shock:'drive',slag:'heat',enforcer:'siegem',overseer:'blackout',warden:'double',monk:'chainr',sump:'contag',hoarder:'bottom',marksman:'oneshot',riot:'retrib',cold:'snapcold',arson:'afterb',smelter:'pyro',prime:'momentum'};
 for(const k in SKILL)EN[k].skill=SKILL[k];
 // What an enemy wears at danger d: each part can climb tiers, up to what shops sell by then. up = extra chance (elites, expeditions). Rolled once, when the street is offered, so the card and the fight agree.
-function gear(e,d,up){const cap=Math.min(4,shopLv(d+1)),p=d*CFG.TIERUP+(up||0),l={};for(const q in EN[e].l)l[q]=EN[e].l[q].map(k=>{if(!k)return k;let t=1;while(t<cap&&rnd()<p)t++;return tk(k,t)});return l}
+function gear(e,d,up){const cap=Math.min(4,shopLv(d+1)),p=d*CFG.TIERUP+(up||0),l=kitOf(e,d);for(const q in l)l[q]=l[q].map(k=>{if(!k)return k;let t=1;while(t<cap&&rnd()<p)t++;return tk(k,t)});return l}
+// The same without tiers: how many sockets enemies fill that day, and one enemy's parts per limb.
+const LIMB={H:'H',T:'T',A:'AL',B:'AR',L:'L'},foeN=(d,boss)=>CFG.FOEN[boss?1:0][dayAt(d)];
+function kitOf(e,d){const l={};let n=foeN(d,EN[e].boss);ORD.forEach(p=>l[p]=[]);if(EN[e].l)for(const x of EN[e].l.split(',')){const [at,k]=x.split(' ');if(sz(k)>n)break;n-=sz(k);const q=l[LIMB[at[0]]],i=(at[1]||1)-1;while(q.length<i+sz(k))q.push(null);q[i]=k}return l}
 // One life pool per side (S.hp). Limbs hold parts and carry one status: slowT (their parts run CFG.SLOW times slower).
 const alive=S=>ORD.filter(p=>S.limbs[p]);
 // Limb frames: each limb can carry one, level 1..CFG.FRMAX. Its bonus applies to every part socketed in that limb.
@@ -456,12 +463,12 @@ const cntTag=(S,tag,self)=>parts(S).filter(x=>x.m!==self&&x.m.tags.includes(tag)
 // Sockets: x.p = limb, x.at = socket within it (-1 = innate, has no position).
 const partsOn=(S,p)=>S.limbs[p]?S.limbs[p].mods:[];
 // mods: per limb, one entry per socket (null = empty, or held by the size-2 part before it).
-function side(hp,mods,jit,keys,fr){fr=fr||{};const S={hp,max:hp,sh:0,dm:1,burn:0,corr:0,gasped:0,regen:0,limbs:{}};for(const p of keys)S.limbs[p]={p,n:LBL[p],slowT:0,fr:fr[p]||null,mods:(mods[p]||[]).map((q,at)=>{if(!q)return null;const m=inst(typeof q==='string'?q:q.k,fr[p]);return{k:m.k,m,p,at,t:jit?rnd()*m.cd*.5:0}}).filter(Boolean)};return S}
+function side(hp,mods,jit,keys,fr){fr=fr||{};const S={hp,max:hp,sh:0,dm:1,burn:0,corr:0,gasped:0,limbs:{}};for(const p of keys)S.limbs[p]={p,n:LBL[p],slowT:0,fr:fr[p]||null,mods:(mods[p]||[]).map((q,at)=>{if(!q)return null;const m=inst(typeof q==='string'?q:q.k,fr[p]);return{k:m.k,m,p,at,t:jit?rnd()*m.cd*.5:0}}).filter(Boolean)};return S}
 // f = fight number (0-based): later enemies have more life and hit harder, so tiered parts have something to push against.
 // Rivals wear real parts, which grow much faster than a boss's own, so their strength and life are set per day (CFG.RIVALDM, CFG.RIVALHP).
-// STREET = strength of street monsters per day, HARDHP and HARDDM = of the easy, middle and elite one. All these numbers are set by sim/bosses.js.
+// STREET and STREETHP = damage and life of street monsters per day (life sets how long those fights take), HARDHP and HARDDM = of the easy, middle and elite one. All these numbers are set by sim/bosses.js.
 const dayAt=f=>{for(let day=0;day<CFG.DAYS;day++)if(danger(day,CFG.STEPS)>=f)return day;return CFG.DAYS-1},rday=f=>Math.min(dayAt(f),CFG.RIVALDM.length-1);
-function mkEnemy(n,sc,f,elite,h,lay){sc=sc||1;f=f||0;const d=EN[n],hard=elite?2:h===1?1:0,by=d.boss?1:CFG.STREET[dayAt(f)],em=CFG.HARDHP[hard]*by*(d.rival?CFG.RIVALHP[rday(f)]:1),l=lay||d.l,S=side(Math.round(d.hp*CFG.DIFF*sc*(1+CFG.EHP*f)*em),l,1,Object.keys(l));if(sc<1)for(const p in S.limbs)S.limbs[p].mods.forEach(x=>{if(['heal','shield','thorn'].includes(x.m.type))x.m={...x.m,v:Math.max(1,Math.round(x.m.v*sc))}});S.dm=(d.dm||1)*(d.rival?CFG.RIVALDM[rday(f)]:d.boss?CFG.BOSS:CFG.EDMG)*sc*(1+CFG.EDM*f)*CFG.HARDDM[hard]*by;S.regen=CFG.EREGEN;S.n=elite?'Elite '+d.n:d.n;return prep(S)}
+function mkEnemy(n,sc,f,elite,h,lay){sc=sc||1;f=f||0;const d=EN[n],hard=elite?2:h===1?1:0,by=d.boss?1:CFG.STREET[dayAt(f)],em=CFG.HARDHP[hard]*(d.boss?1:CFG.STREETHP[dayAt(f)])*(d.rival?CFG.RIVALHP[rday(f)]:1),l=lay||kitOf(n,f),S=side(Math.round(d.hp*CFG.DIFF*sc*(1+CFG.EHP*f)*em),l,1,Object.keys(l));if(sc<1)for(const p in S.limbs)S.limbs[p].mods.forEach(x=>{if(['heal','shield','thorn'].includes(x.m.type))x.m={...x.m,v:Math.max(1,Math.round(x.m.v*sc))}});S.dm=(d.dm||1)*(d.rival?CFG.RIVALDM[rday(f)]:d.boss?CFG.BOSS:CFG.EDMG)*sc*(1+CFG.EDM*f)*CFG.HARDDM[hard]*by;S.n=elite?'Elite '+d.n:d.n;return prep(S)}
 const innate=m=>({k:m.k,m,p:'T',at:-1,t:0});
 function mkPlayer(map,fw,fr,rg){fw=fw||[];const S=side(Math.round(CFG.PLIFE*CFG.PHP)+CFG.LBONUS,map,0,ORD,fr);S.n='You';S.fw=fw;S.rg=rg||0;if(CFG.INNATE)S.limbs.T.mods.push(innate(inst('rust')));
  for(const id of fw){const d=FW[id];if(!d)continue;const x=d.x||{};
@@ -610,10 +617,7 @@ function step(a,b,O){for(const p in a.limbs){const l=a.limbs[p];if(l.slowT>0)l.s
 // Overheat fades by CFG.BURNFADE or CFG.BURNPCT of itself, whichever is more, so big stacks need no cap.
 // Overheat and Corrode, once a second, on life. Shields block half of Overheat and none of Corrode.
 // Corrode grows the longer the fight runs (CFG.CORRT seconds to double): the answer to heavy healing and shields.
-// Rough damage per second a side's parts could deal, ignoring armor and shields. Used to cap enemy regeneration.
-function dps(S){return parts(S).reduce((t,x)=>{const m=x.m;if(m.type!=='dmg'||!m.cd)return t;return t+((m.v||0)*(m.two?2:1)+(m.over||0)*.5+(m.corr||0))*(1+(m.multi||0)+au(x).multi)/m.cd},0)}
 function dots(a,b,O,sec){for(const [S,F] of [[a,b],[b,a]]){
- if(S.regen>0&&S.hp>0)S.hp=Math.min(S.max,S.hp+Math.min(Math.max(10,Math.round(S.max*S.regen)),Math.round(CFG.REGCAP*dps(F))));
  if(S.rg>0&&S.hp>0)S.hp=Math.min(S.max,S.hp+S.rg);
  if(S.burn>0){const n=S.burn,ab=Math.min(S.sh,Math.ceil(n/2));S.sh-=ab;if(!S.slowBurn||sec%2===0)S.burn=Math.max(0,S.burn-Math.max(CFG.BURNFADE,Math.round(S.burn*CFG.BURNPCT)));hurt(S,F,n-ab,O);O.on&&O.on('dot',S,null,S.limbs.T,n-ab,{kind:'over'})}
  if(S.corr>0){const n=Math.max(S.corr,Math.round(S.corr*(1+sec/CFG.CORRT)));hurt(S,F,n,O);O.on&&O.on('dot',S,null,S.limbs.T,n,{kind:'corr'})}}}
@@ -686,7 +690,11 @@ for(const id in FW){const d=FW[id],k='fw_'+id;if(d.on||d.near){d.d=txt(d);MT[k]=
  for(const p of d.parts||[])if(!MT[p].d)MT[p].d=d.d}
 MT.fwgrid.d=FW.grid.d;
 const ramp=f=>f>=CFG.RUNLEN-1?1:CFG.RAMP[Math.min(f,CFG.RAMP.length-1)],sellV=k=>Math.min(2,TIER(k))+2*(MT[k].tier-1)+CFG.SELLB;
-function newRun(){const mount=Array(MOUNTS.length).fill(null);for(const i in STARTER)mount[i]=STARTER[i];return{mount,fr:{},stash:[],scrap:0,f:0,fw:[],fwPool:Object.keys(FW).filter(k=>FW[k].free),xp:0,lvq:[],mlife:0,rg:0,seen:[],cores:CFG.CORES,quests:[],qdone:[],due:[],ticket:null,exp:null}}
+function newRun(){const mount=openUp(Array(MOUNTS.length).fill(false),CFG.SOCK0);for(const i in STARTER)mount[i]=STARTER[i];return{mount,fr:{},stash:[],scrap:0,f:0,fw:[],fwPool:Object.keys(FW).filter(k=>FW[k].free),xp:0,lvq:[],mlife:0,rg:0,seen:[],cores:CFG.CORES,quests:[],qdone:[],due:[],ticket:null,exp:null}}
+// Open the first n sockets.
+function openUp(m,n){OPENS.slice(0,n).forEach(i=>{if(m[i]===false)m[i]=null});return m}
+// Is there an open socket this part could go in, empty or not? Shops, drops and frames skip what you could not use yet.
+const wearable=(st,k)=>MOUNTS.some((_,i)=>place(st.mount,i,k)),openLimbs=st=>ORD.filter(p=>st.mount.some((k,i)=>k!==false&&MOUNTS[i]===p));
 function ovl(st,k){const c={};st.mount.concat(st.stash).filter(x=>x&&!MT[x].starter).forEach(x=>MT[x].tags.forEach(t=>c[t]=(c[t]||0)+1));return Math.min(4,MT[k].tags.reduce((a,t)=>a+(c[t]||0),0))}
 function wpick(keys,w,n){const out=[],ks=[...keys],ws=[...w];while(out.length<n&&ks.length){let r=rnd()*ws.reduce((a,b)=>a+b),i=0;while(r>ws[i]&&i<ws.length-1){r-=ws[i];i++}out.push(ks[i]);ks.splice(i,1);ws.splice(i,1)}return out}
 // Unlocks: the page sets which parts this profile owns (null = everything, used by the sims).
@@ -737,8 +745,8 @@ const shopLv=f=>f<2?1:f<4?2:f<6?3:4,rollTier=(k,L)=>{let t=Math.min(4,TIER(k));w
 const frameCost=o=>CFG.TUNE*o.lv;
 // Starter kit: three level 1 frames, only for limbs that already hold a part.
 function starterFrames(st){const limbs=ORD.filter(p=>st.mount.some((k,i)=>k&&MOUNTS[i]===p)),out=[],seen=new Set();let g=0;while(out.length<3&&g++<80){const p=limbs[rnd()*limbs.length|0],f=FRK[rnd()*FRK.length|0];if(seen.has(p+f))continue;seen.add(p+f);out.push({p,f,lv:1})}return out}
-function frameOffer(st){const out=[];for(const p of wpick(ORD,ORD.map(()=>1),3)){const c=st.fr[p];let o;
- if(c&&c.lv<CFG.FRMAX&&rnd()<.6)o={p,f:c.f,lv:c.lv+1};else{const ks=FRK.filter(f=>!c||f!==c.f);o={p,f:ks[rnd()*ks.length|0],lv:1}}out.push(o)}return out}
+function frameOffer(st){const out=[],ls=openLimbs(st);for(const p of [...wpick(ls,ls.map(()=>1),3),...ls].slice(0,3)){const c=st.fr[p];let o;
+ if(c&&c.lv<CFG.FRMAX&&rnd()<.6)o={p,f:c.f,lv:c.lv+1};else{const ks=FRK.filter(f=>(!c||f!==c.f)&&!out.some(x=>x.p===p&&x.f===f));o={p,f:ks[rnd()*ks.length|0],lv:1}}out.push(o)}return out}
 // fits: room without pushing anything off.
 function fits(st,k,i){const r=place(st.mount,i,k);return!!r&&!r.out.length}
 function bestIdx(st,k){const t=MT[k].type,fr=[];for(let i=0;i<MOUNTS.length;i++){const r=place(st.mount,i,k);if(r&&r.merged)return r.i}st.mount.forEach((x,i)=>{const r=place(st.mount,i,k);if(r&&!r.out.length)fr.push(r.i)});if(!fr.length)return-1;const cnt=p=>st.mount.filter((x,i)=>x&&MOUNTS[i]===p&&MT[x].cd).length;
@@ -750,34 +758,36 @@ const BOSSES=['enforcer','overseer','smelter','prime','warden'];
 const danger=(day,step)=>Math.round((day*(CFG.STEPS+1)+step)*(CFG.RUNLEN-1)/(CFG.DAYS*(CFG.STEPS+1)-1));
 // ---- drops: beating an enemy gives ONE random item from its own list (and rarely a firmware for this run). Pick fights whose list holds what you want. ----
 // An enemy's drop list: its own parts you have unlocked, else the first few unlocked cheap parts that share a tag with its list (stable, so the street card can show it).
-const poolOf=en=>{const b=(EN[en].drop||[]).filter(open_);if(b.length)return b;const tg=new Set((EN[en].drop||[]).flatMap(k=>MT[k].tags)),c=pool().filter(k=>TIER(k)<=2&&MT[k].tags.some(t=>tg.has(t)));return(c.length?c:pool().filter(k=>TIER(k)<=2)).slice(0,4)};
+const poolOf=(en,st)=>{let b=(EN[en].drop||[]).filter(open_);if(st&&b.some(k=>wearable(st,k)))b=b.filter(k=>wearable(st,k));if(b.length)return b;const tg=new Set((EN[en].drop||[]).flatMap(k=>MT[k].tags)),c=pool().filter(k=>TIER(k)<=2&&MT[k].tags.some(t=>tg.has(t)));return(c.length?c:pool().filter(k=>TIER(k)<=2)).slice(0,4)};
 // Firmware you could still pick up this run (none once the run's slots are full).
 const fwOffer=(st,n,open)=>{if((st.fw||[]).length>=CFG.FWMAX)return[];const L=open?1:Math.min(3,shopLv(st.f)),ks=(st.fwPool||[]).filter(id=>!(st.fw||[]).includes(id)&&FW[id].tier<=L);return wpick(ks,ks.map(()=>1),n)};
 // An enemy's drop is one of its own parts, or (rarely) a skill: usually its signature skill, else any firmware you could be sold.
 function rollDrop(st,en,d,elite,not,from){const lv=Math.min(4,shopLv(d+1)+(elite?1:0)),ch=EN[en].boss?CFG.FWDROPB:elite?CFG.FWDROPE:CFG.FWDROP;
  if(rnd()<ch&&(st.fw||[]).length<CFG.FWMAX){const sk=EN[en].skill;if(sk&&!(st.fw||[]).includes(sk)&&rnd()<.6)return'fw:'+sk;const fw=fwOffer(st,1);if(fw.length)return'fw:'+fw[0]}
- let ks=(from||poolOf(en)).filter(k=>MT[k].base!==not);if(!ks.length)ks=pool().filter(k=>TIER(k)<=lv&&k!==not);if(!ks.length)ks=pool();return rollTier(ks[rnd()*ks.length|0],lv)}
+ let ks=(from||poolOf(en,st)).filter(k=>MT[k].base!==not);if(!ks.length)ks=pool().filter(k=>TIER(k)<=lv&&k!==not&&wearable(st,k));if(!ks.length)ks=pool();return rollTier(ks[rnd()*ks.length|0],lv)}
 const rewardDrops=(st,o)=>{const fr=o.e==='rival'&&o.l?[...new Set(Object.values(o.l).flat().filter(Boolean).map(k=>MT[k].base))]:null,a=rollDrop(st,o.e,o.d,o.t==='elite',null,fr);return o.t==='boss'?[a,rollDrop(st,o.e,o.d,1,a.startsWith('fw:')?null:MT[a].base,fr)]:[a]};
 const incomeOf=(st,f)=>st.mount.reduce((a,k)=>a+(k?MT[k][f]||0:0),0);
 // A rival is a build drafted from the shop pool at the day's tier: our stand-in for The Bazaar's end-of-day PvP.
-function rivalBuild(day){const r=newRun();r.mount=Array(MOUNTS.length).fill(null);r.f=danger(day,CFG.STEPS)+1;const L={};ORD.forEach(p=>L[p]=[]);
- for(let n=0;n<5+3*day+1;n++){const k=partsAt(r,1,0)[0];if(!k)break;const i=bestIdx(r,k);if(i>=0)r.mount=place(r.mount,i,k).m}
- r.mount.forEach((k,i)=>L[MOUNTS[i]].push(k));return L}
+function rivalBuild(day){const r=newRun(),n0=CFG.FOEN[1][day];r.mount=openUp(Array(MOUNTS.length).fill(false),n0);r.f=danger(day,CFG.STEPS)+1;const L={};ORD.forEach(p=>L[p]=[]);
+ // buys a few more parts than it has sockets, so some merge; after that it only fills what is still empty
+ const full=()=>r.mount.every((k,i)=>k!==null||held(r.mount,i));
+ for(let n=0;n<60&&!(n>n0+day&&full());n++){const k=partsAt(r,1,0)[0];if(!k)break;const i=bestIdx(r,k),x=i>=0&&place(r.mount,i,k);if(x&&!(x.merged&&n>n0+day))r.mount=x.m}
+ r.mount.forEach((k,i)=>L[MOUNTS[i]].push(k||null));return L}
 const bossOpt=(day,st)=>{const d=danger(day,CFG.STEPS),x=st&&st.exp&&EXPED[st.exp];if(x)return{t:'boss',e:x.boss,d,l:gear(x.boss,d,.1)};return day<CFG.DAYS-1&&rnd()<CFG.RIVALP?{t:'boss',e:'rival',d,l:rivalBuild(day)}:{t:'boss',e:BOSSES[day],d,l:gear(BOSSES[day],d)}};
 // Losing a boss costs power cores equal to its day (1 to 5, out of CFG.CORES). Losing an ordinary fight only costs you the reward.
 const coreLoss=day=>day+1;
 // ---- non-fight streets ----
 const KINDT={armory:['dmg'],defense:['heal','plate','shield','thorn'],tech:['aura','lock','boost','reload','haste','gasp']};
 const SHOPS=['shop','shopHi','armory','defense','tech'];
-// n random parts at shop level L (plus adj), optionally of some types. Weighted toward parts that share tags with your build.
+// n random parts at shop level L (plus adj), optionally of some types. Weighted toward parts that share tags with your build, and more toward copies of parts you wear (CFG.COPYW), which merge.
 // arch limits the stock to one build (topped up with other parts while most of it is locked).
-function partsAt(st,n,adj,types,arch){const L=Math.min(4,shopLv(st.f)+(adj||0));
- if(arch){const own=pool().filter(k=>TIER(k)<=L&&ARCH[arch].all.includes(k)),got=wpick(own,own.map(k=>1+CFG.TAGW*ovl(st,k)),n);return got.map(k=>rollTier(k,L)).concat(got.length<n?partsAt(st,n,adj).filter(k=>!got.includes(MT[k].base)).slice(0,n-got.length):[])}
- let ks=pool().filter(k=>TIER(k)<=L&&(!types||types.includes(MT[k].type)));if(ks.length<2)ks=pool().filter(k=>TIER(k)<=L);return wpick(ks,ks.map(k=>1+CFG.TAGW*ovl(st,k)),n).map(k=>rollTier(k,L))}
+function partsAt(st,n,adj,types,arch){const L=Math.min(4,shopLv(st.f)+(adj||0)),can=pool().filter(k=>TIER(k)<=L&&wearable(st,k)),mine=new Set(st.mount.filter(k=>k&&MT[k].tier<4).map(k=>MT[k].base)),w=k=>1+CFG.TAGW*ovl(st,k)+(mine.has(k)?CFG.COPYW:0);
+ if(arch){const own=can.filter(k=>ARCH[arch].all.includes(k)),got=wpick(own,own.map(w),n);return got.map(k=>rollTier(k,L)).concat(got.length<n?partsAt(st,n,adj).filter(k=>!got.includes(MT[k].base)).slice(0,n-got.length):[])}
+ let ks=can.filter(k=>!types||types.includes(MT[k].type));if(ks.length<2)ks=can;return wpick(ks,ks.map(w),n).map(k=>rollTier(k,L))}
 const shopOffer=(st,kind,arch,hi)=>partsAt(st,CFG.SHOPN,(kind==='shopHi'?1:0)+(hi||0),KINDT[kind],arch);
 const fwPrice=id=>CFG.FWPRICE[FW[id].tier];
 // Which build a dealer specialises in: any with stock, more often one you are already playing.
-function archPick(st,from){const L=shopLv(st.f),c=(from||Object.keys(ARCH)).filter(a=>from||pool().filter(k=>TIER(k)<=L&&ARCH[a].all.includes(k)).length>=3);return c.length?wpick(c,c.map(a=>1+2*archN(st,a)),1)[0]:null}
+function archPick(st,from){const L=shopLv(st.f),c=(from||Object.keys(ARCH)).filter(a=>from||pool().filter(k=>TIER(k)<=L&&ARCH[a].all.includes(k)&&wearable(st,k)).length>=3);return c.length?wpick(c,c.map(a=>1+2*archN(st,a)),1)[0]:null}
 const skillOffer=st=>fwOffer(st,3).map(id=>'fw:'+id);
 const openFw=st=>fwOffer(st,3,1);
 // ---- quests: count something across fights, then pay out. when/tag/type/big = the same words as triggers ('win' = a fight won); arch = only offered to that build. ----
@@ -798,8 +808,8 @@ function questHit(st,ev,src){for(const x of st.quests.slice()){const q=QUESTS[x.
 const EXPED={foundry:{n:'The Foundry Belt',d:'Furnaces and assembly lines. Burn and Engine country.',arch:['burn','engine'],foes:['torchbot','slag','arson','monk','siege','scrapper'],boss:'smelter'},
  vault:{n:'The Cold Vault',d:'A frozen corporate archive. Control and Big gun country.',arch:['control','gun'],foes:['cold','marksman','jammer','shock','glass','sentry'],boss:'overseer'}};
 const board=st=>{st.exp=st.ticket;st.ticket=null};
-// Call at the start of each new day.
-const newDay=st=>{st.exp=null};
+// Call at the start of each new day. Pays the daily scrap.
+const newDay=st=>{st.exp=null;st.scrap+=CFG.DAYSCRAP};
 // ---- events: a short story with 2-3 choices (like The Bazaar's event hours). min / max = days it can appear on. fx: scrap/pay/xp/life(max life)/rg(repair per second)/quest/ticket/core, r = a reward screen (see LVN), gamble [chance, win fx, lose fx]. req hides an option unless you own a part with that tag or type. ----
 const hasA=(a,n)=>st=>archN(st,a)>=(n||2);
 const hasT=(st,t)=>st.mount.some(k=>k&&(MT[k].tags.includes(t)||MT[k].type===t));
@@ -845,7 +855,7 @@ else if(f.rg){st.rg+=f.rg;out.text.push('+'+f.rg+' repair per second')}
  else if(f.r)out.pend.push(f.r);else if(f.gamble){const w=rnd()<f.gamble[0];out.text.push(w?'Lucky!':'No luck.');runFx(st,w?f.gamble[1]:f.gamble[2],out)}}
  return out}
 // ---- free options (the "free choice" slot of each hour) ----
-const FREEN={loot:['Free part','A random part for how far you are.'],scrap:['Scrap','Free scrap.'],xp:['Training data','Free XP.'],life:['Reinforcement','Free max life.'],rg:['Nanite drip','+10 repair per second in fights.'],quest:['Odd job','Start a quest that suits your build.'],ticket:['Expedition ticket','Spend a later day somewhere stranger.']};
+const FREEN={loot:['Free part','A random part for how far you are.'],scrap:['Scrap','Free scrap.'],xp:['Training data','Free XP. Levels open sockets.'],life:['Reinforcement','Free max life.'],rg:['Nanite drip','+10 repair per second in fights.'],quest:['Odd job','Start a quest that suits your build.'],ticket:['Expedition ticket','Spend a later day somewhere stranger.']};
 function freeOpt(st,day,d){const W=[['loot',3],['scrap',2],['xp',1.5],['life',1.5],['rg',(st.rg||0)<40?1:0],['quest',st.quests.length<CFG.QMAX&&questFor(st).length?1.5:0],['ticket',!st.ticket&&day>0&&day<CFG.DAYS-2?.7:0]].filter(x=>x[1]>0);let r=rnd()*W.reduce((a,x)=>a+x[1],0),k=W[0][0];for(const [q,w] of W){if(r<w){k=q;break}r-=w}
  return{t:'free',k,n:k==='scrap'?3+2*day:k==='xp'?3+day:k==='life'?50+30*day:1,d}}
 const freeFx=o=>o.k==='loot'?[{r:'part'}]:o.k==='scrap'?[{scrap:o.n}]:o.k==='xp'?[{xp:o.n}]:o.k==='life'?[{life:o.n}]:o.k==='quest'?[{quest:1}]:o.k==='ticket'?[{ticket:1}]:[{rg:10}];
@@ -863,7 +873,7 @@ function streets(st,day,hour){const d=danger(day,hour),X=st.exp&&EXPED[st.exp],f
  if(hour===0&&st.ticket&&!X&&day<CFG.DAYS-1)o.push({t:'exped',x:st.ticket,d});return o}
 // ---- experience: every street gives a little, fights give more. Each level adds life and offers a choice of two rewards (loosely after The Bazaar's level-up table). ----
 const XPT=[0,6,13,21,30,40,51,63,76,90,106,124],lvOf=xp=>{let l=1;while(l<XPT.length&&xp>=XPT[l])l++;return l},lvLife=st=>(lvOf(st.xp)-1)*CFG.LVLIFE;
-function addXp(st,n){const a=lvOf(st.xp);st.xp+=n;for(let l=a+1;l<=lvOf(st.xp);l++)st.lvq.push(l)}
+function addXp(st,n){const a=lvOf(st.xp);st.xp+=n;openUp(st.mount,socketsAt(lvOf(st.xp)));for(let l=a+1;l<=lvOf(st.xp);l++)st.lvq.push(l)}
 const LVR={2:['part3','fw3'],3:['part','scrap'],4:['upg','partHi'],5:['fw3','frame'],6:['partHi','scrap'],7:['ench','fw3'],8:['frame','part3Hi'],9:['upg','partHi'],10:['ench','upg'],11:['part3Hi','fw3'],12:['ench','upg']};
 const LVN={part3:['Choose a part','Pick 1 of 3 parts.'],part3Hi:['Choose a better part','Pick 1 of 3 parts, one tier above what shops sell.'],part:['Random part','A free random part.'],partHi:['Better part','A free random part, one tier above what shops sell.'],fw3:['Choose firmware','Pick 1 of 3 firmware for the rest of the run.'],scrap:['Scrap','+'+CFG.LVSCRAP+' scrap.'],upg:['Upgrade a part','Raise one worn part by a tier.'],frame:['Free frame','Install or raise a limb frame for free.'],ench:['Enchant a part','Pick 1 of 3 random enchantments for your worn parts.']};
 for(const a in ARCH)LVN['a3_'+a]=[ARCH[a].n+' parts','Pick 1 of 3 '+ARCH[a].n+' parts.'];
@@ -879,7 +889,7 @@ const addFw=(st,id)=>{if(!st.fw.includes(id)&&st.fw.length<CFG.FWMAX){st.fw.push
 const price=k=>(TIER(k)===1?4:TIER(k)===2?6:8)+3*(MT[k].tier-1);
 const maxLife=()=>Math.round(CFG.PLIFE*CFG.PHP)+CFG.LBONUS;
 const POOLF=f=>f<2?['drone','brute','glass','torchbot','arson','hoarder']:f<4?['drone','brute','glass','torchbot','viper','arson','hoarder','sentry','jammer','scrapper','duelist','hooligan','sump','monk','riot']:['brute','sentry','medic','spiker','jammer','glass','torchbot','viper','scrapper','duelist','hooligan','siege','shock','slag','arson','hoarder','sump','monk','riot','marksman','cold'];
-const API={gear,archN,archPick,fwPrice,QUESTS,questTxt,questFor,addQuest,questHit,EXPED,board,newDay,NM,ARCH,BOSSES,rivalBuild,danger,poolOf,fwOffer,rollDrop,rewardDrops,bossOpt,coreLoss,SHOPS,shopOffer,skillOffer,partsAt,streets,XPT,lvOf,lvLife,addXp,LVR,LVN,lvOffer,upgradable,ENCH,ENK,ench,retier,enchOffers,enchantAt,openFw,incomeOf,openFight,EVENTS,evById,evCost,evOk,runFx,FREEN,freeOpt,freeFx,hasT,SKILL,upgradeAt,addFw,FW,FWU,fwOwned,setLock,FREE,UNLOCKS,granted,blueprint,open_,dps,FR,FRK,frx,frameOffer,frameCost,starterFrames,shopLv,tk,held,start,sz,price,maxLife,POOLF,ramp,resetT,TIER,OPENERS,POOL,newRun,ovl,openOffer,fits,bestIdx,take,sellV,CFG,rnd,setSeed,ORD,LBL,MOUNTS,MT,KEYS:BASE,EN,place,moveTo,nextTo,legal,alive,txt,inst,cost,side,mkEnemy,mkPlayer,pick,fire,rate,live,TRIG,beside,rel,like,step,enrage,upkeep,canSlot};
+const API={gear,kitOf,foeN,OPENS,socketsAt,opensAt,openLv,openUp,wearable,openLimbs,archN,archPick,fwPrice,QUESTS,questTxt,questFor,addQuest,questHit,EXPED,board,newDay,NM,ARCH,BOSSES,rivalBuild,danger,poolOf,fwOffer,rollDrop,rewardDrops,bossOpt,coreLoss,SHOPS,shopOffer,skillOffer,partsAt,streets,XPT,lvOf,lvLife,addXp,LVR,LVN,lvOffer,upgradable,ENCH,ENK,ench,retier,enchOffers,enchantAt,openFw,incomeOf,openFight,EVENTS,evById,evCost,evOk,runFx,FREEN,freeOpt,freeFx,hasT,SKILL,upgradeAt,addFw,FW,FWU,fwOwned,setLock,FREE,UNLOCKS,granted,blueprint,open_,FR,FRK,frx,frameOffer,frameCost,starterFrames,shopLv,tk,held,start,sz,price,maxLife,POOLF,ramp,resetT,TIER,OPENERS,POOL,newRun,ovl,openOffer,fits,bestIdx,take,sellV,CFG,rnd,setSeed,ORD,LBL,MOUNTS,MT,KEYS:BASE,EN,place,moveTo,nextTo,legal,alive,txt,inst,cost,side,mkEnemy,mkPlayer,pick,fire,rate,live,TRIG,beside,rel,like,step,enrage,upkeep,canSlot};
 g.Eng=API;if(typeof module!=='undefined')module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -5527,6 +5537,7 @@ const cmpText = (a, b) => cmpRows(a, b).filter(r => r[0] !== 'Tier').map(([l, p,
 
 // ---- solid signs for choices and the run bar, 64x64 ----
 const GLYPH = {
+  lock: '<path d="M16 28v-8a16 16 0 0 1 32 0v8h6v30H10V28zM25 28h14v-8a7 7 0 0 0-14 0zM32 37a5 5 0 0 0-3 9v6h6v-6a5 5 0 0 0-3-9z" fill-rule="evenodd"/>',
   vendor: '<path d="M8 20 14 8h36l6 12v4a7 7 0 0 1-12 5 7 7 0 0 1-12 0 7 7 0 0 1-12 0 7 7 0 0 1-12-5zM12 34h40v22H40V42H28v14H12z"/>',
   event: '<path d="M32 4 60 56H4zM28 22l2 18h4l2-18zM32 44a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/>',
   free: '<path d="M6 22h52v10H6zM10 35h19v21H10zM35 35h19v21H35zM29 20C14 20 12 6 21 6c6 0 9 7 11 11 2-4 5-11 11-11 9 0 7 14-8 14z"/>',
@@ -5576,6 +5587,7 @@ const fwCard = (id, attrs, o = {}) => cardBase({ name: Eng.FW[id].n, badge: 'FW'
 // A socketed part. o: {m, limb, en, cls, mark, say, attrs, size, fight, off}
 function tileHtml(k, o = {}) {
   const tag = o.attrs ? 'button' : 'span', say = o.say ? ` data-say="${attr(o.say)}" aria-label="${attr(o.say)}"` : '';
+  if (o.lock) return `<span class="tile shut" data-tip="tx:This socket opens at level ${o.lock}. XP comes from every hour, fights, events and some free choices.">${glyph('lock', 34)}<b>Level ${o.lock}</b></span>`;
   if (!k) return `<${tag} class="tile empty ${o.cls || ''}" ${o.attrs || ''}${say}>${o.mark ? `<em class="mark">${o.mark}</em>` : ''}</${tag}>`;
   const m = o.m || MT[k], h = headline(m);
   return `<${tag} class="tile t${tier(m)}${enCls(m)}${m.sz === 2 ? ' big2' : ''}${/\w{9,}/.test(plain(m.n)) ? ' long' : ''} ${o.cls || ''}" style="--tint:${TINT[m.type]}" data-tip="${k}|${o.limb || ''}|${o.en ? 1 : 0}|${o.at ?? ''}" ${o.attrs || ''}${say}>
@@ -6115,7 +6127,7 @@ let G=Object.assign({mode:'title',runs:0,wins:0,best:0,bank:0,prof:{kills:{},bes
 Scene.init(()=>({G,P,E,at:where()}));Scene.soon(()=>{const e=document.querySelector('.cast .you');if(e)e.src=titleHero()});Scene3D.init(()=>({G,P,E}));
 const staged=Scene.ok||Scene3D.ok;
 const mapMods=()=>{const m={};ORD.forEach(p=>m[p]=[]);R.mount.forEach((k,i)=>m[MOUNTS[i]].push(k));return m};
-function start(){Eng.setLock([...OWN()]);R=newRun();G.free=0;R.fwPool=Eng.fwOwned(G.prof);R.scrap=3*G.up.start;R.cores=CFG.CORES;R.won=0;G.bpKey=null;G.lost=0;G.runs++;G.day=0;G.step=0;G.cur=null;G.opts=[];G.done=null;G.fwo=Eng.openFw(R);syncCfg();G.mode='firmware';G.sel=null;G.warn='';G.sure=0;save();render()}
+function start(){Eng.setLock([...OWN()]);R=newRun();G.free=0;R.fwPool=Eng.fwOwned(G.prof);R.scrap=CFG.SCRAP0+3*G.up.start;R.cores=CFG.CORES;R.won=0;G.bpKey=null;G.lost=0;G.runs++;G.day=0;G.step=0;G.cur=null;G.opts=[];G.done=null;G.fwo=Eng.openFw(R);syncCfg();G.mode='firmware';G.sel=null;G.warn='';G.sure=0;save();render()}
 // Max life = base + Reinforced Frame + level ups + firmware. Called whenever one of those changes.
 function syncCfg(){CFG.LBONUS=80*G.up.life+fwSum('life')+Eng.lvLife(R)+R.mlife;CFG.SELLB=fwSum('sell')}
 // ---- firmware ----
@@ -6206,7 +6218,7 @@ const lifeNow=()=>Eng.maxLife();
 function runbar(){const boss=G.step>=CFG.STEPS,l=Eng.lvOf(R.xp),a=Eng.XPT[l-1]||0,nx=Eng.XPT[l],
  pips=Array.from({length:CFG.STEPS},(_,i)=>`<i class="${i<G.step?'done':i===G.step?'now':''}${i===CFG.PVEH?' pve':''}" data-tip="tx:Hour ${i+1}${i===CFG.PVEH?': fight a monster':': vendor, event or free choice'}"></i>`).join(''),
  st=(g,v,n,tip,x)=>`<span class="stat s-${g}" data-tip="tx:${tip}">${glyph(g,24)}<b>${v}</b><small>${n}</small>${x||''}</span>`;
- return`<header class="runbar"><div class="day"><b>Day ${G.day+1}<small>/${CFG.DAYS}</small></b><span class="pips">${pips}<i class="boss${boss?' now':''}" data-tip="tx:The day ends with a boss. Losing to it costs ${Eng.coreLoss(G.day)} power core${Eng.coreLoss(G.day)>1?'s':''}.">Boss</i></span></div><div class="stats">${st('scrap',R.scrap,'scrap','Scrap buys parts, firmware and rerolls.')}${st('life',lifeNow(),'life','Your maximum life. You heal fully between fights.')}${st('level',l,'level',nx?`XP ${R.xp} of ${nx}. Every hour gives XP, fights give more. Each level adds life and a reward.`:'Highest level reached.',`<span class="xp"><i style="width:${nx?Math.max(0,Math.min(100,100*(R.xp-a)/(nx-a))):100}%"></i></span>`)}${st('core',R.cores+`<small>/${CFG.CORES}</small>`,'cores','Power cores. A lost boss fight costs as many as the day number. At zero the run ends.')}<span class="sys"><button class="snd" data-tip="tx:Sound on or off (M)" aria-label="Sound on or off" onclick="mute()">${glyph('sound',26)}</button><button data-tip="tx:Save and go to the title. A fight starts again from its beginning." aria-label="Save and leave" onclick="leave()">${glyph('exit',26)}</button></span></div></header>`}
+ return`<header class="runbar"><div class="day"><b>Day ${G.day+1}<small>/${CFG.DAYS}</small></b><span class="pips">${pips}<i class="boss${boss?' now':''}" data-tip="tx:The day ends with a boss. Losing to it costs ${Eng.coreLoss(G.day)} power core${Eng.coreLoss(G.day)>1?'s':''}.">Boss</i></span></div><div class="stats">${st('scrap',R.scrap,'scrap','Scrap buys parts, firmware and rerolls.')}${st('life',lifeNow(),'life','Your maximum life. You heal fully between fights.')}${st('level',l,'level',nx?`XP ${R.xp} of ${nx}. Every hour gives XP, fights give more. Each level adds life and a reward${Eng.opensAt(l+1)===undefined?'':`, and level ${l+1} opens a socket: ${SLOTN[MOUNTS[Eng.opensAt(l+1)]]}`}.`:'Highest level reached.',`<span class="xp"><i style="width:${nx?Math.max(0,Math.min(100,100*(R.xp-a)/(nx-a))):100}%"></i></span>`)}${st('core',R.cores+`<small>/${CFG.CORES}</small>`,'cores','Power cores. A lost boss fight costs as many as the day number. At zero the run ends.')}<span class="sys"><button class="snd" data-tip="tx:Sound on or off (M)" aria-label="Sound on or off" onclick="mute()">${glyph('sound',26)}</button><button data-tip="tx:Save and go to the title. A fight starts again from its beginning." aria-label="Save and leave" onclick="leave()">${glyph('exit',26)}</button></span></div></header>`}
 const fwChips=()=>R.fw.map(id=>`<span class="chip" data-tip="fw:${id}">${Eng.FW[id].n}</span>`).join('');
 const questBar=()=>R.quests.map(x=>{const q=Eng.QUESTS[x.id];return`<span class="quest" data-tip="tx:Quest: ${attr(Eng.questTxt(x.id))}" style="--p:${Math.round(100*x.have/q.goal)}%"><b>${q.n}</b><small>${x.have}/${q.goal}</small></span>`}).join('')+(R.ticket?`<span class="quest tkt" data-tip="tx:A ticket to ${Eng.EXPED[R.ticket].n}. Use it in the first hour of any day but the last.">${glyph('exped',22)}<b>Ticket</b></span>`:'');
 const strip=()=>`<footer class="strip"><div><h4>Firmware</h4><p>${fwChips()}${R.fw.length<CFG.FWMAX?`<span class="chip none">${CFG.FWMAX-R.fw.length} free</span>`:''}</p></div><div><h4>Quests</h4><p>${questBar()||'<span class="chip none">none yet</span>'}</p></div></footer>`;
@@ -6219,9 +6231,9 @@ const bodySide=()=>{const S=mkPlayer(mapMods(),R.fw,R.fr,R.rg);resetT(S);return 
 const partAt=(S,p,at)=>S.limbs[p].mods.find(x=>x.at===at),sockAt=i=>i-MOUNTS.indexOf(MOUNTS[i]);
 const frTag=(f,short)=>f?`<em data-tip="fr:${f.f}:${f.lv}">${short?'':Eng.FR[f.f].n.replace(' Frame','')+' '}${f.lv}</em>`:'';
 function bodyHtml(live){const B=bodySide(),pl=live?places():G.mode==='upg'?upPlaces():{},on=Object.keys(pl).length>0;
- const sock=i=>{const k=R.mount[i],p=MOUNTS[i],c=pl[i],me=G.sel&&(G.sel.kind==='m'||G.sel.kind==='up')&&G.sel.i===i;
-  return tileHtml(k,{m:k&&Eng.live(B,NOFOE,partAt(B,p,sockAt(i))),limb:p,at:sockAt(i),cls:(c?'can':on&&!me?'cant':'')+(me?' sel':'')+(G.pop===i?' pop':''),mark:c&&c.mark,say:c&&c.say,attrs:live||c?`data-i="${i}" onclick="sock(${i})"`:`data-i="${i}"`})};
- return`<section class="body"><img class="hero" decoding="sync" src="${heroNow()}" alt="Your character">${ORD.map(p=>`<div class="grp g${p}" data-limb="${p}"><small>${LBL[p]}${frTag(R.fr[p])}</small><div>${MOUNTS.map((q,i)=>q===p&&!Eng.held(R.mount,i)?sock(i):'').join('')}</div></div>`).join('')}</section>${stashHtml(live)}`}
+ const fresh=G.mode==='level'?Eng.opensAt(R.lvq[0]):-1,sock=i=>{const k=R.mount[i];if(k===false)return tileHtml(k,{lock:Eng.openLv(i)});const p=MOUNTS[i],c=pl[i],me=G.sel&&(G.sel.kind==='m'||G.sel.kind==='up')&&G.sel.i===i;
+  return tileHtml(k,{m:k&&Eng.live(B,NOFOE,partAt(B,p,sockAt(i))),limb:p,at:sockAt(i),cls:(c?'can':on&&!me?'cant':'')+(me?' sel':'')+(G.pop===i?' pop':'')+(i===fresh?' new pop':''),mark:c?c.mark:i===fresh?'New':'',say:c&&c.say,attrs:live||c?`data-i="${i}" onclick="sock(${i})"`:`data-i="${i}"`})};
+ return`<section class="body"><img class="hero" decoding="sync" src="${heroNow()}" alt="Your character">${ORD.map(p=>`<div class="grp g${p}${Eng.openLimbs(R).includes(p)?'':' shut'}" data-limb="${p}"><small>${LBL[p]}${frTag(R.fr[p])}</small><div>${MOUNTS.map((q,i)=>q===p&&!Eng.held(R.mount,i)?sock(i):'').join('')}</div></div>`).join('')}</section>${stashHtml(live)}`}
 // your picture carries the arm of your main weapon
 const heroNow=()=>Scene.heroSrc(R.mount.flatMap((k,i)=>k?[{p:MOUNTS[i],m:MT[k]}]:[]));
 function stashHtml(live){const can=live&&stashable(),free=R.stash.length;
@@ -6265,7 +6277,7 @@ function actBar(){const s=G.sel,k=selKey(),mk=G.mode==='market',rw=G.mode==='sho
  const out=c=>mk?btn('Leave','cont()',c):rw?btn(`Skip, +${CFG.SCRAP} scrap`,'scrapPick()','',G.taken):'';
  if(!s||!k){t=mk&&G.at&&G.at.t==='skills'?'<b>Choose one firmware.</b><br>Installing it ends your visit.':mk?'<b>Click a part to pick it up, then a lit socket.</b><br>You can also click a part you wear to move or sell it.':`<b>${G.rsub||''}</b><br>Click it, then a lit socket.`;b=(mk?btn(`Reroll, ${rrCost()} scrap`,'reroll()','',R.scrap<rrCost()):'')+out('go')}
  else if(k.startsWith('fw:')){const full=R.fw.length>=CFG.FWMAX,pr=mk?priceOf(k):0;t=`<b>${Eng.FW[k.slice(3)].n}</b><br>${full?'Your firmware slots are full.':'Firmware works for the rest of this run.'}`;b=btn(pr?`Install, ${pr} scrap`:'Install','buyFw()','go',full||R.scrap<pr)+btn('Cancel','drop()')+out()}
- else{const pl=Object.values(places()),up=pl.find(c=>c.merged);t=`<b>${MT[k].n}: ${pl.length?'click a lit socket.':'it fits nowhere else.'}</b><br>${up?up.say:s.kind==='m'?'Move it, stash it or sell it.':'Hover a lit socket to see what it touches there.'}`;
+ else{const pl=Object.values(places()),up=pl.find(c=>c.merged);t=`<b>${MT[k].n}: ${pl.length?'click a lit socket.':s.kind==='m'?'it fits nowhere else.':'none of your open sockets fits it yet.'}</b><br>${up?up.say:s.kind==='m'?'Move it, stash it or sell it.':'Hover a lit socket to see what it touches there.'}`;
   b=(s.kind==='o'?'':btn(`Sell, +${sellV(k)}`,'sellSel()'))+(s.kind==='s'?'':btn('Put in stash','keep()','',R.stash.length>=CFG.STASH))+btn('Cancel','drop()')+(s.kind==='o'?'':out())}
  return`<div class="act"><p id="say">${warn()}${t}</p>${b}</div>`}
 const drop=()=>{G.sel=null;G.warn='';render()};
@@ -6291,13 +6303,13 @@ const HARD=['Easy','Medium','Hard'],FREEG={loot:'free',scrap:'scrap',xp:'level',
 const icons=(l,cap)=>`<span class="drops"><small>${cap}</small>${l.map(k=>`<i style="--tint:${TINT[MT[k].type]}" data-tip="${k}||1">${art(k,34)}</i>`).join('')}</span>`;
 function streetCard(o,i){const at=`onclick="take(${i})"`;
  if(o.t==='event'){const ev=Eng.evById(o.ev),own=ev.o.some(x=>x.req&&x.req(R));return panel({cls:'k-event',g:'event',tag:'Event',n:ev.n,d:ev.d,x:own?'Your build opens an option':''},at)}
- if(o.t==='free'){const f=Eng.FREEN[o.k];return panel({cls:'k-free',g:FREEG[o.k],tag:'Free',n:f[0],d:f[1],x:['scrap','xp','life'].includes(o.k)?`+${o.n} ${o.k==='xp'?'XP':o.k==='life'?'max life':'scrap'}`:'No cost'},at)}
+ if(o.t==='free'){const f=Eng.FREEN[o.k],l=Eng.lvOf(R.xp),up=o.k==='xp'&&Eng.lvOf(R.xp+o.n)>l&&Eng.opensAt(l+1);return panel({cls:'k-free',g:FREEG[o.k],tag:'Free',n:f[0],d:f[1],x:['scrap','xp','life'].includes(o.k)?`+${o.n} ${o.k==='xp'?'XP':o.k==='life'?'max life':'scrap'}${up?`: opens a ${SLOTN[MOUNTS[up]]} socket`:''}`:'No cost'},at)}
  if(o.t==='exped'){const x=Eng.EXPED[o.x];return panel({cls:'k-exped',g:'exped',tag:'Ticket',n:x.n,d:x.d+' Better dealers, tougher monsters, double scrap.',x:'Does not cost the hour. Boss: '+Eng.EN[x.boss].n},at)}
  if(o.t==='arch'||STREET[o.t]){const v=street(o);return panel({cls:'k-vendor',g:v[2],tag:o.t==='arch'?'Dealer':'Vendor',n:v[0],d:v[1],x:o.t==='arch'?`You wear ${Eng.archN(R,o.a)}`:o.t==='skills'?`${CFG.FWPRICE[1]} to ${CFG.FWPRICE[3]} scrap each`:o.t==='bench'?`${CFG.TUNE} scrap per level`:''},at)}
  const d=Eng.EN[o.e],en=mkEnemy(o.e,ramp(o.d),o.d,o.t==='elite',o.h,o.l),rec=R.fw.includes('recon');
- return panel({cls:`k-foe h-${HARD[o.h]||'Medium'}${rec?' rec':''}`,pic:Scene.picture(o.e,'foepic'),tag:HARD[o.h]||'Fight',n:en.n,d:d.desc,more:`<span class="nums"><span>${glyph('life',18)}${en.max}</span><span>${glyph('scrap',18)}${(CFG.FIGHT+o.h)*(o.x?2:1)}+ scrap, ${CFG.XPFIGHT+o.h} XP</span></span>${rec?icons(ORD.flatMap(p=>en.limbs[p]?en.limbs[p].mods.map(x=>x.k):[]),'Wears'):''}${icons(Eng.poolOf(o.e),'May drop one of')}`},at)}
+ return panel({cls:`k-foe h-${HARD[o.h]||'Medium'}${rec?' rec':''}`,pic:Scene.picture(o.e,'foepic'),tag:HARD[o.h]||'Fight',n:en.n,d:d.desc,more:`<span class="nums"><span>${glyph('life',18)}${en.max}</span><span>${glyph('scrap',18)}${(CFG.FIGHT+o.h)*(o.x?2:1)}+ scrap, ${CFG.XPFIGHT+o.h} XP</span></span>${rec?icons(ORD.flatMap(p=>en.limbs[p]?en.limbs[p].mods.map(x=>x.k):[]),'Wears'):''}${icons(Eng.poolOf(o.e,R),'May drop one of')}`},at)}
 function crossScreen(){const pve=G.step===CFG.PVEH,x=R.exp&&Eng.EXPED[R.exp].n;
- return page(`<h2>${x?`<span class="cy">${x}:</span> `:''}${pve?'Pick a fight':'Where to next?'} <small>Hour ${G.step+1} of ${CFG.STEPS}. ${pve?'Harder monsters pay more. It drops one part.':'Take one.'}</small></h2>${choices(G.opts.map(streetCard))}${G.sel?`<div class="over">${actBar()}</div>`:strip()}`,1)}
+ return page(`<h2>${x?`<span class="cy">${x}:</span> `:''}${pve?'Pick a fight':'Where to next?'} <small>Hour ${G.step+1} of ${CFG.STEPS}. ${pve?'Harder monsters pay more. It drops one part.':'Take one.'}${G.day&&!G.step?` <b class="pay">New day: +${CFG.DAYSCRAP} scrap.</b>`:''}</small></h2>${choices(G.opts.map(streetCard))}${G.sel?`<div class="over">${actBar()}</div>`:strip()}`,1)}
 
 function shop(){const mk=G.mode==='market',OF=offers(),o=G.at,g=mk?street(o)[2]:'free';
  return page(`<h2${!mk&&G.title.startsWith('Boss')?' class="slam"':''}>${kind(mk?'vendor':'free',g)}${G.title} <small>${mk?street(o)[1]:G.tag&&G.tag.startsWith('DROPPED')?'':'Reward'}</small></h2>${mk&&!OF.length?'<div class="offers"><p class="none">Nothing left you could use.</p></div>':cards(OF.map((x,i)=>offerCard(x,i,{sel:G.sel&&G.sel.kind==='o'&&G.sel.i===i,off:mk?G.gone[i]:G.taken,price:mk?priceOf(x):0,tag:x===G.bpKey?'Blueprint: yours for good':''})))}${actBar()}${strip()}`,1)}
@@ -6318,7 +6330,7 @@ function evScreen(){const ev=G.ev,os=ev.o.filter(o=>Eng.evOk(R,o)),hid=ev.o.filt
  return page(`<h2>${kind('event','event')}${ev.n} <small>Event</small></h2><div class="story k-event"><div class="tell">${glyph('event',150)}<p>${ev.d}</p></div>${os.map((o,i)=>`<button class="opt" onclick="evPick(${i})"><b>${o.l}</b><span>${o.d}</span></button>`).join('')}${hid.map(o=>`<button class="opt" disabled><b>${o.l}</b><span>${o.d}</span><small>${o.req&&!o.req(R)?'Your build does not open this':why(o)}</small></button>`).join('')}</div>${strip()}`)}
 const evresScreen=()=>page(`<h2>${kind('free','free')}${G.evres.title}</h2><div class="story k-free res"><div class="tell">${glyph('free',150)}<div class="got">${G.evres.text.map(t=>`<b>${t}</b>`).join('')||'<b>Nothing happened.</b>'}</div></div><div class="act bare"><button class="go huge" onclick="nextPend()">Continue</button></div></div>${strip()}`);
 const LVG=t=>t.startsWith('a3_')?t.slice(3):({fw3:'chip',scrap:'scrap',upg:'level',frame:'bench',ench:'spark'})[t]||'free';
-const levelScreen=()=>{const l=R.lvq[0],o=Eng.LVR[l]||['scrap','scrap'];return page(`<h2 class="slam">Level ${l} <small>Max life +${CFG.LVLIFE}, now ${Eng.maxLife()}. Choose a reward.</small></h2>${choices(o.map((t,i)=>panel({cls:'k-free',g:LVG(t),tag:'Reward',n:Eng.LVN[t][0],d:Eng.LVN[t][1]},`onclick="lvPick(${i})"`)))}${strip()}`)};
+const levelScreen=()=>{const l=R.lvq[0],at=Eng.opensAt(l),o=Eng.LVR[l]||['scrap','scrap'];return page(`<h2 class="slam">Level ${l} <small>${at===undefined?'':`<b class="gain">New ${SLOTN[MOUNTS[at]]} socket.</b> `}Max life +${CFG.LVLIFE}. Choose a reward.</small></h2>${choices(o.map((t,i)=>panel({cls:'k-free',g:LVG(t),tag:'Reward',n:Eng.LVN[t][0],d:Eng.LVN[t][1]},`onclick="lvPick(${i})"`)))}${strip()}`)};
 const enchScreen=()=>page(`<h2>${kind('free','spark')}Enchant a part <small>Choose one. It stays when the part is upgraded.</small></h2>${cards(G.eo.map((o,n)=>{const k=R.mount[o.i],e=Eng.ench(k,o.e);return cardHtml(e,`onclick="enchDo(${n})" data-limb="${MOUNTS[o.i]}" data-tip="kw:${e}"`,{tag:MT[k].ench?'Loses '+Eng.ENCH[MT[k].ench].n:Eng.ENCH[o.e].n,cost:cmpText(k,e)?'Enchant':'Enchant'}).replace('<span class="where">',cmpHtml(k,e)+'<span class="where">')}))}${strip()}`);
 // Upgrade: the parts that can go up are lit on the body; the right side shows before and after.
 const upSel=()=>{const l=Eng.upgradable(R);return G.sel&&G.sel.kind==='up'&&l.includes(G.sel.i)?G.sel.i:l[0]};
@@ -6427,6 +6439,7 @@ const HINTS=[
  {id:'kit',when:()=>G.mode==='firmware',x:1110,y:826,w:770,at:'up row',t:'<b>Pick one of three.</b> Hover anything you want explained, here and everywhere else.'},
  {id:'place',when:()=>G.sel&&Object.keys(places()).length>0,x:203,y:636,w:400,at:'up',t:'<b>Click a lit socket to fit it.</b> Where a part sits matters: many parts help the ones beside them. The middle torso socket touches the other two.'},
  {id:'hour',when:()=>G.mode==='cross'&&G.step!==CFG.PVEH,x:60,y:88,w:480,at:'up',t:'<b>A day is five hours, then a boss.</b> Each card costs one hour. Vendors sell parts, events are a gamble, and Free is a gift.'},
+ {id:'sockets',when:()=>G.mode==='cross'&&G.step!==CFG.PVEH&&G.hints.hour&&R.mount.includes(false),x:60,y:88,w:480,t:'<b>You start with three sockets.</b> Each level opens another, so XP is worth as much as parts. The padlocks show at which level.'},
  {id:'foe',when:()=>G.mode==='cross'&&G.step===CFG.PVEH,x:60,y:88,w:480,at:'up',t:'<b>Pick a monster to fight.</b> Harder ones pay more. Losing here costs you nothing but the reward.'},
  {id:'loot',when:()=>G.mode==='shop',x:1110,y:826,w:770,at:'up row',t:'<b>Click a part to pick it up.</b> Two of the same part and Mark merge into a stronger one. The stash keeps spares.'},
  {id:'shop',when:()=>G.mode==='market',x:1110,y:826,w:770,at:'up row',t:'<b>Buy, reroll or leave.</b> You can also click a part you wear to move or sell it. No hurry: only leaving uses up the hour.'},
